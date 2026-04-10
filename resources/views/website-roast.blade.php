@@ -837,7 +837,7 @@ function websiteRoast() {
             const total = cats.length;
             if (total === 0) return '';
 
-            const cx = 200, cy = 200, radius = 130;
+            const cx = 250, cy = 210, radius = 130;
             const point = (i, value) => radarPointCalc(i, total, value, cx, cy, radius);
 
             // Colour based on overall grade
@@ -855,7 +855,7 @@ function websiteRoast() {
                 fillColor = 'rgba(245,158,11,0.2)';
             }
 
-            let svg = '<svg viewBox="0 0 400 400" class="w-full max-w-sm" xmlns="http://www.w3.org/2000/svg">';
+            let svg = '<svg viewBox="0 0 500 420" class="w-full max-w-md" xmlns="http://www.w3.org/2000/svg">';
 
             // Background concentric polygons
             [0.25, 0.5, 0.75, 1.0].forEach(level => {
@@ -885,14 +885,21 @@ function websiteRoast() {
                 svg += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="${strokeColor}"/>`;
             });
 
-            // Labels
+            // Labels — anchor based on horizontal position so left labels don't get clipped
             cats.forEach((cat, i) => {
-                const p = point(i, 1.25);
-                // Split long labels into two lines
+                const p = point(i, 1.22);
                 const label = cat.label;
                 const pctText = cat.pct + '%';
-                svg += `<text x="${p.x}" y="${p.y - 4}" text-anchor="middle" font-size="11" font-weight="600" fill="#374151" font-family="system-ui, sans-serif">${escapeXml(label)}</text>`;
-                svg += `<text x="${p.x}" y="${p.y + 10}" text-anchor="middle" font-size="11" font-weight="700" fill="${strokeColor}" font-family="system-ui, sans-serif">${pctText}</text>`;
+
+                // Horizontal offset/anchor based on where the point sits relative to centre
+                const dx = p.x - cx;
+                let anchor = 'middle';
+                let xOffset = 0;
+                if (dx < -20) { anchor = 'end'; xOffset = -4; }
+                else if (dx > 20) { anchor = 'start'; xOffset = 4; }
+
+                svg += `<text x="${p.x + xOffset}" y="${p.y - 4}" text-anchor="${anchor}" font-size="11" font-weight="600" fill="#374151" font-family="system-ui, sans-serif">${escapeXml(label)}</text>`;
+                svg += `<text x="${p.x + xOffset}" y="${p.y + 10}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="${strokeColor}" font-family="system-ui, sans-serif">${pctText}</text>`;
             });
 
             svg += '</svg>';
