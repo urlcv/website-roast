@@ -95,114 +95,59 @@
             {{-- Radar Chart --}}
             <div class="rounded-2xl border border-gray-200 bg-white p-5">
                 <h3 class="text-sm font-semibold text-gray-900 mb-3">Category Breakdown</h3>
-                <div class="flex justify-center">
-                    <svg viewBox="0 0 400 400" class="w-full max-w-sm" x-ref="radar">
-                        {{-- Background grid --}}
-                        <template x-for="level in [0.2, 0.4, 0.6, 0.8, 1.0]" :key="level">
-                            <polygon
-                                :points="radarPolygonPoints(level)"
-                                fill="none"
-                                stroke="#e5e7eb"
-                                stroke-width="1"
-                            />
-                        </template>
-                        {{-- Axis lines --}}
-                        <template x-for="(cat, i) in categories" :key="'axis-'+i">
-                            <line
-                                x1="200" y1="200"
-                                :x2="radarPoint(i, 1.0).x"
-                                :y2="radarPoint(i, 1.0).y"
-                                stroke="#e5e7eb"
-                                stroke-width="1"
-                            />
-                        </template>
-                        {{-- Data polygon --}}
-                        <polygon
-                            :points="radarDataPoints()"
-                            fill="rgba(17,24,39,0.1)"
-                            stroke="#111827"
-                            stroke-width="2"
-                        />
-                        {{-- Data points --}}
-                        <template x-for="(cat, i) in categories" :key="'dot-'+i">
-                            <circle
-                                :cx="radarPoint(i, cat.pct / 100).x"
-                                :cy="radarPoint(i, cat.pct / 100).y"
-                                r="4"
-                                fill="#111827"
-                            />
-                        </template>
-                        {{-- Labels --}}
-                        <template x-for="(cat, i) in categories" :key="'label-'+i">
-                            <text
-                                :x="radarPoint(i, 1.18).x"
-                                :y="radarPoint(i, 1.18).y"
-                                text-anchor="middle"
-                                dominant-baseline="middle"
-                                class="text-[10px] fill-gray-600 font-medium"
-                                x-text="cat.label + ' ' + cat.pct + '%'"
-                            ></text>
-                        </template>
-                    </svg>
-                </div>
+                <div class="flex justify-center" x-html="radarSvg"></div>
             </div>
 
-            {{-- Check Grid (50 dots) --}}
+            {{-- Tip (shown above check list so users know detail is clickable) --}}
+            <div class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+                <strong>Tip:</strong> Click any numbered check below to see the roast comment, fix suggestion, and evidence. All 50 checks are listed — the failing ones are the fun bit.
+            </div>
+
+            {{-- Full check list, grouped by category, with inline expansion --}}
             <div class="rounded-2xl border border-gray-200 bg-white p-5">
-                <h3 class="text-sm font-semibold text-gray-900 mb-3">All 50 Checks</h3>
+                <h3 class="text-sm font-semibold text-gray-900 mb-4">All 50 Checks</h3>
+
                 <template x-for="cat in categories" :key="cat.key">
-                    <div class="mb-3">
-                        <div class="flex items-center gap-2 mb-1.5">
-                            <span class="text-xs font-semibold text-gray-700" x-text="cat.label"></span>
-                            <span class="text-xs text-gray-400" x-text="cat.pct + '%'"></span>
+                    <div class="mb-6 last:mb-0">
+                        <div class="flex items-center justify-between mb-2 pb-2 border-b border-gray-100">
+                            <span class="text-sm font-semibold text-gray-800" x-text="cat.label"></span>
+                            <span class="text-xs font-mono text-gray-500" x-text="cat.score + '/' + cat.maxScore + ' (' + cat.pct + '%)'"></span>
                         </div>
-                        <div class="flex flex-wrap gap-1.5">
+
+                        <div class="space-y-1.5">
                             <template x-for="check in cat.checks" :key="check.id">
-                                <button
-                                    type="button"
-                                    class="w-7 h-7 rounded-md text-[10px] font-bold flex items-center justify-center cursor-pointer transition-transform hover:scale-110"
-                                    :class="dotClass(check.status)"
-                                    :title="check.name"
-                                    @click="expandedCheck = expandedCheck === check.id ? null : check.id"
-                                    x-text="check.id"
-                                ></button>
+                                <div class="rounded-lg border transition-all"
+                                     :class="expandedCheck === check.id ? detailBorderClass(check.status) : 'border-gray-100 hover:border-gray-200'">
+                                    <button
+                                        type="button"
+                                        class="w-full flex items-center gap-3 px-3 py-2 text-left"
+                                        @click="expandedCheck = expandedCheck === check.id ? null : check.id"
+                                    >
+                                        <span class="shrink-0 w-7 h-7 rounded-md text-[10px] font-bold flex items-center justify-center"
+                                              :class="dotClass(check.status)"
+                                              x-text="check.id"></span>
+                                        <span class="flex-1 text-sm text-gray-800" x-text="check.name"></span>
+                                        <span class="shrink-0 text-xs px-2 py-0.5 rounded-full font-medium"
+                                              :class="badgeClass(check.status)"
+                                              x-text="check.status === 'pass' ? 'Pass' : (check.status === 'warn' ? 'Warn' : 'Fail')"></span>
+                                        <svg class="shrink-0 w-4 h-4 text-gray-400 transition-transform"
+                                             :class="expandedCheck === check.id ? 'rotate-180' : ''"
+                                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </button>
+
+                                    <div x-show="expandedCheck === check.id" x-cloak x-transition
+                                         class="px-3 pb-3 pl-[52px]">
+                                        <p class="text-sm text-gray-700" x-text="check.roast"></p>
+                                        <p x-show="check.fix" class="mt-2 text-xs text-gray-600"><strong>Fix:</strong> <span x-text="check.fix"></span></p>
+                                        <p x-show="check.evidence" class="mt-1 text-xs text-gray-400 font-mono break-all" x-text="'Evidence: ' + check.evidence"></p>
+                                    </div>
+                                </div>
                             </template>
                         </div>
                     </div>
                 </template>
-            </div>
-
-            {{-- Expanded Check Details --}}
-            <template x-for="cat in categories" :key="'detail-'+cat.key">
-                <template x-for="check in cat.checks" :key="'detail-'+check.id">
-                    <div x-show="expandedCheck === check.id" x-cloak x-transition
-                         class="rounded-2xl border p-5"
-                         :class="detailBorderClass(check.status)">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="inline-flex items-center justify-center w-6 h-6 rounded text-[10px] font-bold"
-                                          :class="dotClass(check.status)" x-text="check.id"></span>
-                                    <span class="text-sm font-semibold text-gray-900" x-text="check.name"></span>
-                                    <span class="text-xs px-2 py-0.5 rounded-full font-medium"
-                                          :class="badgeClass(check.status)"
-                                          x-text="check.status === 'pass' ? 'Pass (+20)' : (check.status === 'warn' ? 'Warning (+10)' : 'Fail (+0)')"></span>
-                                </div>
-                                <p class="mt-2 text-sm text-gray-700" x-text="check.roast"></p>
-                                <p x-show="check.fix" class="mt-2 text-xs text-gray-500"><strong>Fix:</strong> <span x-text="check.fix"></span></p>
-                                <p x-show="check.evidence" class="mt-1 text-xs text-gray-400 font-mono break-all" x-text="check.evidence"></p>
-                            </div>
-                            <button type="button" class="shrink-0 text-gray-400 hover:text-gray-600" @click="expandedCheck = null">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                </template>
-            </template>
-
-            {{-- Tip --}}
-            <div class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
-                <strong>Pro tip:</strong> Click any numbered check above to see the roast comment, fix suggestion, and evidence. Share your score to challenge a friend — "I got <span x-text="totalScore"></span>, can you beat it?"
             </div>
 
         </div>
@@ -832,6 +777,13 @@ function websiteRoast() {
         };
     };
 
+    const escapeXml = (s) => String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+
     /* ───── Component ───── */
 
     return {
@@ -852,6 +804,7 @@ function websiteRoast() {
         failCount: 0,
         categories: [],
         allChecks: [],
+        radarSvg: '',
 
         gradeColorClasses() {
             const g = this.letterGrade;
@@ -879,22 +832,71 @@ function websiteRoast() {
             return 'bg-red-100 text-red-700';
         },
 
-        radarPoint(index, value) {
-            return radarPointCalc(index, this.categories.length, value, 200, 200, 140);
-        },
+        buildRadarSvg() {
+            const cats = this.categories;
+            const total = cats.length;
+            if (total === 0) return '';
 
-        radarPolygonPoints(level) {
-            return this.categories.map((_, i) => {
-                const p = this.radarPoint(i, level);
-                return `${p.x},${p.y}`;
-            }).join(' ');
-        },
+            const cx = 200, cy = 200, radius = 130;
+            const point = (i, value) => radarPointCalc(i, total, value, cx, cy, radius);
 
-        radarDataPoints() {
-            return this.categories.map((cat, i) => {
-                const p = this.radarPoint(i, cat.pct / 100);
-                return `${p.x},${p.y}`;
-            }).join(' ');
+            // Colour based on overall grade
+            const g = this.letterGrade;
+            let strokeColor = '#ef4444';  // red
+            let fillColor = 'rgba(239,68,68,0.15)';
+            if (g.startsWith('A')) {
+                strokeColor = '#10b981';
+                fillColor = 'rgba(16,185,129,0.2)';
+            } else if (g.startsWith('B')) {
+                strokeColor = '#3b82f6';
+                fillColor = 'rgba(59,130,246,0.2)';
+            } else if (g === 'C') {
+                strokeColor = '#f59e0b';
+                fillColor = 'rgba(245,158,11,0.2)';
+            }
+
+            let svg = '<svg viewBox="0 0 400 400" class="w-full max-w-sm" xmlns="http://www.w3.org/2000/svg">';
+
+            // Background concentric polygons
+            [0.25, 0.5, 0.75, 1.0].forEach(level => {
+                const pts = cats.map((_, i) => { const p = point(i, level); return `${p.x},${p.y}`; }).join(' ');
+                svg += `<polygon points="${pts}" fill="${level === 1.0 ? '#f9fafb' : 'none'}" stroke="#e5e7eb" stroke-width="1"/>`;
+            });
+
+            // Axis lines
+            cats.forEach((_, i) => {
+                const p = point(i, 1.0);
+                svg += `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="#e5e7eb" stroke-width="1"/>`;
+            });
+
+            // Percentage gridlines at 25/50/75/100
+            [25, 50, 75, 100].forEach(pct => {
+                const p = point(0, pct / 100);
+                svg += `<text x="${p.x + 4}" y="${p.y - 2}" font-size="9" fill="#9ca3af" font-family="system-ui, sans-serif">${pct}%</text>`;
+            });
+
+            // Data polygon
+            const dataPts = cats.map((cat, i) => { const p = point(i, cat.pct / 100); return `${p.x},${p.y}`; }).join(' ');
+            svg += `<polygon points="${dataPts}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2.5"/>`;
+
+            // Data points
+            cats.forEach((cat, i) => {
+                const p = point(i, cat.pct / 100);
+                svg += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="${strokeColor}"/>`;
+            });
+
+            // Labels
+            cats.forEach((cat, i) => {
+                const p = point(i, 1.25);
+                // Split long labels into two lines
+                const label = cat.label;
+                const pctText = cat.pct + '%';
+                svg += `<text x="${p.x}" y="${p.y - 4}" text-anchor="middle" font-size="11" font-weight="600" fill="#374151" font-family="system-ui, sans-serif">${escapeXml(label)}</text>`;
+                svg += `<text x="${p.x}" y="${p.y + 10}" text-anchor="middle" font-size="11" font-weight="700" fill="${strokeColor}" font-family="system-ui, sans-serif">${pctText}</text>`;
+            });
+
+            svg += '</svg>';
+            return svg;
         },
 
         shareTwitter() {
@@ -978,9 +980,17 @@ function websiteRoast() {
                 };
             });
 
+            // Pre-render the radar SVG now that categories and grade are set
+            this.radarSvg = this.buildRadarSvg();
+
             this.progressLabel = 'Done!';
             this.busy = false;
             this.resultsReady = true;
+
+            // Scroll down to the results so users know there's more to see
+            this.$nextTick(() => {
+                window.scrollTo({ top: window.scrollY + 300, behavior: 'smooth' });
+            });
         },
     };
 }
