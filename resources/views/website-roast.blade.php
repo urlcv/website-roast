@@ -733,14 +733,14 @@ function websiteRoast() {
     /* ───── Scoring & grading ───── */
 
     const categoryDefs = [
-        { key: 'first-impressions', label: 'First Impressions', start: 1, count: 7 },
-        { key: 'speed', label: 'Speed Signals', start: 8, count: 7 },
-        { key: 'seo', label: 'SEO Fundamentals', start: 15, count: 7 },
-        { key: 'security', label: 'Security Posture', start: 22, count: 7 },
-        { key: 'ai', label: 'AI Readiness', start: 29, count: 5 },
-        { key: 'modern', label: 'Modern Web', start: 34, count: 6 },
-        { key: 'trust', label: 'Trust & Credibility', start: 40, count: 6 },
-        { key: 'techdebt', label: 'Tech Debt', start: 46, count: 5 },
+        { key: 'first-impressions', label: 'First Impressions', shortLabel: 'First Impressions', start: 1, count: 7 },
+        { key: 'speed', label: 'Speed Signals', shortLabel: 'Speed', start: 8, count: 7 },
+        { key: 'seo', label: 'SEO Fundamentals', shortLabel: 'SEO', start: 15, count: 7 },
+        { key: 'security', label: 'Security Posture', shortLabel: 'Security', start: 22, count: 7 },
+        { key: 'ai', label: 'AI Readiness', shortLabel: 'AI Readiness', start: 29, count: 5 },
+        { key: 'modern', label: 'Modern Web', shortLabel: 'Modern Web', start: 34, count: 6 },
+        { key: 'trust', label: 'Trust & Credibility', shortLabel: 'Trust', start: 40, count: 6 },
+        { key: 'techdebt', label: 'Tech Debt', shortLabel: 'Tech Debt', start: 46, count: 5 },
     ];
 
     const computeGrade = (score) => {
@@ -888,7 +888,7 @@ function websiteRoast() {
             // Labels — anchor based on horizontal position so left labels don't get clipped
             cats.forEach((cat, i) => {
                 const p = point(i, 1.22);
-                const label = cat.label;
+                const label = cat.shortLabel || cat.label;
                 const pctText = cat.pct + '%';
 
                 // Horizontal offset/anchor based on where the point sits relative to centre
@@ -898,8 +898,8 @@ function websiteRoast() {
                 if (dx < -20) { anchor = 'end'; xOffset = -4; }
                 else if (dx > 20) { anchor = 'start'; xOffset = 4; }
 
-                svg += `<text x="${p.x + xOffset}" y="${p.y - 4}" text-anchor="${anchor}" font-size="11" font-weight="600" fill="#374151" font-family="system-ui, sans-serif">${escapeXml(label)}</text>`;
-                svg += `<text x="${p.x + xOffset}" y="${p.y + 10}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="${strokeColor}" font-family="system-ui, sans-serif">${pctText}</text>`;
+                svg += `<text x="${p.x + xOffset}" y="${p.y - 4}" text-anchor="${anchor}" font-size="12" font-weight="600" fill="#374151" font-family="system-ui, sans-serif">${escapeXml(label)}</text>`;
+                svg += `<text x="${p.x + xOffset}" y="${p.y + 12}" text-anchor="${anchor}" font-size="12" font-weight="700" fill="${strokeColor}" font-family="system-ui, sans-serif">${pctText}</text>`;
             });
 
             svg += '</svg>';
@@ -980,6 +980,7 @@ function websiteRoast() {
                 return {
                     key: def.key,
                     label: def.label,
+                    shortLabel: def.shortLabel,
                     checks: catChecks,
                     score: catScore,
                     maxScore,
