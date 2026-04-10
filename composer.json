@@ -1,0 +1,46 @@
+{
+    "name": "urlcv/website-roast",
+    "version": "dev-main",
+    "description": "Enter any URL and get a brutal-but-beautiful report card grading your website across 50 dimensions with a score out of 1000. Tool #50 in the URLCV daily tools challenge.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "website-audit",
+        "website-grader",
+        "seo",
+        "security",
+        "performance",
+        "roast",
+        "report-card"
+    ],
+    "homepage": "https://urlcv.com/tools/website-roast",
+    "authors": [
+        {
+            "name": "URLCV",
+            "homepage": "https://urlcv.com"
+        }
+    ],
+    "require": {
+        "php": "^8.1"
+    },
+    "suggest": {
+        "illuminate/support": "Required for Laravel integration (Blade views)"
+    },
+    "autoload": {
+        "psr-4": {
+            "URLCV\\WebsiteRoast\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "URLCV\\WebsiteRoast\\Laravel\\WebsiteRoastServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}
